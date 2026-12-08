@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% load formato_moneda %}
+{% comment %}
+  P-08 Agendar cita (RF-16).
+
+  Dos pasos: primero se eligen mascota, servicio y día, y entonces
+  aparece la cuadrícula con los bloques de 30 minutos del horario de
+  atención. Los ocupados y los que ya pasaron salen deshabilitados.
+{% endcomment %}
+
+{% block titulo %}Agendar cita{% endblock %}
+
+{% block contenido %}
+<nav aria-label="Ruta">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item">
+      <a href="{% url 'veterinaria:inicio' %}">Servicio veterinario</a>
+    </li>
+    <li class="breadcrumb-item active">Agendar cita</li>
+  </ol>
+</nav>
+
+<h1 class="h3 mb-1">Agendar cita</h1>
+<p class="text-muted small mb-4">
+  Atendemos de 9:00 a 14:00 y de 16:00 a 19:00, en bloques de 30 minutos.
+</p>
+
+{% if not hay_veterinarios %}
+  <div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i>
+    Por ahora no hay veterinarios disponibles para atender citas.
+  </div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- ---------------- Paso 1: qué, para quién y cuándo ---------------- -->
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <span class="badge text-bg-dark">1</span> Datos de la cita
+      </div>
+      <div class="card-body">
+        <form method="get">
+          {% include 'parciales/_formulario.html' with formulario=buscador %}
+          <button type="submit" class="btn btn-warning w-100">
+            <i class="bi bi-search"></i> Ver horarios disponibles
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------------- Paso 2: la cuadrícula de horarios ---------------- -->
+  <div class="col-12 col-lg-8">
+    {% if cuadricula %}
+      <form method="post">
+        {% csrf_token %}
+        {# Los datos del paso 1 viajan ocultos para no perderlos #}
+        <input type="hidden" name="mascota" value="{{ seleccion.mascota.pk }}">
+        <input type="hidden" name="servicio" value="{{ seleccion.servicio.pk }}">
+        <input type="hidden" name="fecha" value="{{ seleccion.fecha|date:'Y-m-d' }}">
+
+        <div class="card shadow-sm">
+          <div class="card-header bg-white">
+            <span class="badge text-bg-dark">2</span>
+            <span class="fw-bold">Elige un horario</span>
+            <div class="small text-muted mt-1">
+              {{ seleccion.mascota.nombre }} &mdash;
+              {{ seleccion.servicio.nombre }} ({{ seleccion.servicio.precio|pesos }})
+              &mdash; {{ seleccion.fecha|date:"l d/m/Y" }}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="row row-cols-3 row-cols-sm-4 row-cols-md-6 g-2 mb-3">
+              {% for bloque in cuadricula %}
+                <div class="col">
+                  {% if bloque.libre %}
+                    <input type="radio" class="btn-check" name="hora"
+                           id="hora-{{ forloop.counter }}"
+                           value="{{ bloque.hora|time:'H:i' }}" required>
+                    <label class="btn btn-outline-success w-100"
+                           for="hora-{{ forloop.counter }}">
+                      {{ bloque.hora|time:"H:i" }}
+                    </label>
+                  {% else %}
+                    <button type="button" class="btn btn-outline-secondary w-100" disabled
+                            title="{{ bloque.motivo }}">
+                      <s>{{ bloque.hora|time:"H:i" }}</s>
+                    </button>
+                  {% endif %}
+                </div>
+              {% endfor %}
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 small text-muted mb-3">
+              <span><i class="bi bi-square text-success"></i> Disponible</span>
+              <span><i class="bi bi-square text-secondary"></i> Ocupado o ya pasó</span>
+            </div>
+
+            <div class="mb-3">
+              <label for="motivo" class="form-label fw-semibold">
+                Motivo de la consulta <span class="text-danger">*</span>
+              </label>
+              <textarea name="motivo" id="motivo" rows="3" class="form-control" required
+                        placeholder="Cuéntanos qué le pasa a tu mascota"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-warning w-100">
+              <i class="bi bi-calendar-check"></i> Confirmar cita
+            </button>
+            <p class="text-muted small mt-2 mb-0">
+              Al confirmar comprobamos que el horario siga libre; si alguien
+              se adelantó, te lo avisamos para que elijas otro.
+            </p>
+          </div>
+        </div>
+      </form>
+    {% else %}
+      <div class="card shadow-sm">
+        <div class="card-body text-center text-muted py-5">
+          <i class="bi bi-calendar-week" style="font-size:3rem"></i>
+          <p class="mt-3 mb-0">
+            Elige la mascota, el servicio y el día para ver los horarios
+            disponibles.
+          </p>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

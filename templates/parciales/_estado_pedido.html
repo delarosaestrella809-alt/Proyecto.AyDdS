@@ -1,0 +1,18 @@
+{% comment %}
+  Etiqueta de color del estado de un pedido.
+
+  Se usa así:  {% include 'parciales/_estado_pedido.html' with pedido=pedido %}
+{% endcomment %}
+{% if pedido.estado == 'EN_PREPARACION' %}
+  <span class="badge text-bg-warning"><i class="bi bi-box-seam"></i> {{ pedido.get_estado_display }}</span>
+{% elif pedido.estado == 'EN_CAMINO' %}
+  <span class="badge text-bg-primary"><i class="bi bi-truck"></i> {{ pedido.get_estado_display }}</span>
+{% elif pedido.estado == 'ENTREGADO' %}
+  <span class="badge text-bg-success"><i class="bi bi-check-circle"></i> {{ pedido.get_estado_display }}</span>
+{% elif pedido.estado == 'EN_DEVOLUCION' %}
+  <span class="badge text-bg-info"><i class="bi bi-arrow-return-left"></i> {{ pedido.get_estado_display }}</span>
+{% elif pedido.estado == 'DEVUELTO' %}
+  <span class="badge text-bg-secondary"><i class="bi bi-arrow-counterclockwise"></i> {{ pedido.get_estado_display }}</span>
+{% else %}
+  <span class="badge text-bg-danger"><i class="bi bi-x-circle"></i> {{ pedido.get_estado_display }}</span>
+{% endif %}

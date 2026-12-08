@@ -1,0 +1,29 @@
+{% comment %}
+  Menú lateral del panel interno.
+
+  Solo dibuja las opciones de la lista menu_panel, que el procesador de
+  contexto arma según el rol conectado (RF-04: cada usuario solo ve las
+  opciones de su rol).
+{% endcomment %}
+<div class="small text-uppercase text-muted fw-bold px-2 mb-2">
+  {{ user.get_rol_display }}
+</div>
+<ul class="nav nav-pills flex-column gap-1">
+  {% for opcion in menu_panel %}
+    <li class="nav-item">
+      {# resolver_match.view_name trae el nombre de la ruta actual, por ejemplo "catálogo:inventario" #}
+      <a class="nav-link {% if request.resolver_match.view_name == opcion.url %}active{% endif %}"
+         href="{% url opcion.url %}">
+        <i class="bi {{ opcion.icono }}"></i> {{ opcion.etiqueta }}
+      </a>
+    </li>
+  {% empty %}
+    <li class="nav-item text-muted small px-2">Sin opciones disponibles.</li>
+  {% endfor %}
+  <li><hr class="my-2"></li>
+  <li class="nav-item">
+    <a class="nav-link" href="{% url 'usuarios:perfil' %}">
+      <i class="bi bi-person-gear"></i> Mi cuenta
+    </a>
+  </li>
+</ul>

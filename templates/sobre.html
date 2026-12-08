@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+{% comment %}
+  Página pública «Sobre PetShop».
+
+  Cualquier visitante la abre desde el enlace del pie de página, sin
+  iniciar sesión. Lleva la bienvenida, los servicios con el horario, la
+  misión y la visión sobre la fotografía de fondo, y los datos de
+  contacto.
+
+  Todo se acomoda en una sola columna en celular (RNF-02).
+{% endcomment %}
+
+{% block titulo %}Sobre PetShop{% endblock %}
+
+{% block contenido %}
+
+<!-- ---------------- Bienvenida ---------------- -->
+<div class="text-center mb-4">
+  <i class="bi bi-shop-window text-warning" style="font-size:2.5rem"></i>
+  <h1 class="h2 mt-2 mb-2">Bienvenidos a PetShop</h1>
+  <p class="lead text-muted mb-3">
+    Todo para tu mascota en un solo lugar: alimento, accesorios,
+    medicamentos y atención veterinaria.
+  </p>
+  <span class="badge text-bg-warning fs-6 p-2">
+    <i class="bi bi-clock"></i> Abierto todos los días de 7:00 a.m. a 8:00 p.m.
+  </span>
+</div>
+
+<!-- ---------------- Lo que ofrecemos ---------------- -->
+<h2 class="h4 text-center mb-3">Lo que ofrecemos</h2>
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-5">
+  <div class="col">
+    <div class="card shadow-sm h-100 text-center">
+      <div class="card-body">
+        <i class="bi bi-bag-heart text-warning" style="font-size:2rem"></i>
+        <h3 class="h6 mt-2">Alimento y accesorios</h3>
+        <p class="small text-muted mb-0">
+          Croquetas, alimento húmedo, premios, collares, camas, juguetes y
+          productos de higiene para perros y gatos.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card shadow-sm h-100 text-center">
+      <div class="card-body">
+        <i class="bi bi-capsule text-warning" style="font-size:2rem"></i>
+        <h3 class="h6 mt-2">Farmacia veterinaria</h3>
+        <p class="small text-muted mb-0">
+          Desparasitantes, antipulgas y medicamentos. Los controlados se
+          surten únicamente con receta de un médico veterinario.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card shadow-sm h-100 text-center">
+      <div class="card-body">
+        <i class="bi bi-heart-pulse text-warning" style="font-size:2rem"></i>
+        <h3 class="h6 mt-2">Consulta veterinaria</h3>
+        <p class="small text-muted mb-0">
+          Consulta general, vacunación, desparasitación y estética, con cita
+          en línea y horario de media hora.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card shadow-sm h-100 text-center">
+      <div class="card-body">
+        <i class="bi bi-truck text-warning" style="font-size:2rem"></i>
+        <h3 class="h6 mt-2">Entrega a domicilio</h3>
+        <p class="small text-muted mb-0">
+          Compra en línea y recibe en tu casa, con seguimiento de tu pedido
+          desde que se prepara hasta que llega.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ---------------- Misión y visión, sobre la fotografía ---------------- -->
+<section class="seccion-con-fondo rounded-4 p-4 p-md-5 mb-5"
+         style="background-image:
+                linear-gradient(rgba(15, 23, 42, .62), rgba(15, 23, 42, .62)),
+                url('{% static 'img/fondo-petshop.jpg' %}');">
+  <h2 class="h3 text-white text-center mb-4">Quiénes somos</h2>
+
+  {# col-12 en celular (una debajo de la otra) y col-md-6 en pantalla grande #}
+  <div class="row g-4">
+    <div class="col-12 col-md-6">
+      <div class="card tarjeta-translucida h-100 border-0 shadow">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-bullseye text-warning fs-3"></i>
+            <h3 class="h4 mb-0">Misión</h3>
+          </div>
+          <p class="mb-0">
+            Proveer artículos de calidad y servicios veterinarios integrales
+            para perros y gatos a precios accesibles, brindando a cada familia
+            las herramientas y el cuidado necesarios para mejorar el bienestar
+            de sus mascotas.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <div class="card tarjeta-translucida h-100 border-0 shadow">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <i class="bi bi-eye text-warning fs-3"></i>
+            <h3 class="h4 mb-0">Visión</h3>
+          </div>
+          <p class="mb-0">
+            Consolidarnos como la tienda y clínica veterinaria de referencia en
+            nuestra comunidad, reconocidos por combinar atención médica
+            confiable, variedad de productos y precios justos en un solo lugar.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ---------------- Contacto y ubicación ---------------- -->
+<h2 class="h4 text-center mb-3">Visítanos o escríbenos</h2>
+
+<div class="row g-4 mb-4">
+  <!-- WhatsApp -->
+  <div class="col-12 col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-whatsapp" style="font-size:3rem; color:#25D366"></i>
+        <h3 class="h5 mt-3 mb-1">WhatsApp</h3>
+        <p class="text-muted small mb-3">
+          Resolvemos tus dudas y tomamos tu pedido por mensaje.
+        </p>
+
+        {# wa.me abre la conversación directo, con la clave de México (52) #}
+        <a href="https://wa.me/525522416587"
+           class="btn btn-lg text-white"
+           style="background-color:#25D366"
+           target="_blank" rel="noopener">
+          <i class="bi bi-whatsapp"></i> 55 2241 6587
+        </a>
+
+        <p class="text-muted small mt-3 mb-0">
+          <i class="bi bi-clock"></i> De 7:00 a.m. a 8:00 p.m., todos los días
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ubicación -->
+  <div class="col-12 col-md-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body text-center p-4">
+        <i class="bi bi-geo-alt-fill text-danger" style="font-size:3rem"></i>
+        <h3 class="h5 mt-3 mb-1">Dónde estamos</h3>
+        <p class="mb-1">
+          Av. Universidad 1200, local 14<br>
+          Col. Xoco, Alcaldía Benito Juárez<br>
+          C.P. 03330, Ciudad de México
+        </p>
+        <p class="text-muted small mb-3">
+          Entre Río Churubusco y Av. Popocatépetl
+        </p>
+
+        <a href="https://www.google.com/maps/search/?api=1&query=Av.+Universidad+1200,+Xoco,+Benito+Ju%C3%A1rez,+03330,+CDMX"
+           class="btn btn-outline-dark"
+           target="_blank" rel="noopener">
+          <i class="bi bi-map"></i> Ver en el mapa
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="text-center mb-2">
+  <a href="{% url 'catalogo:lista' %}" class="btn btn-warning btn-lg">
+    <i class="bi bi-shop"></i> Ver el catálogo
+  </a>
+</div>
+{% endblock %}

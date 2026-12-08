@@ -1,0 +1,12 @@
+{% comment %}
+  Etiqueta de color del estado de un ticket.
+
+  Se usa así:  {% include 'parciales/_estado_ticket.html' with ticket=ticket %}
+{% endcomment %}
+{% if ticket.estado == 'ABIERTO' %}
+  <span class="badge text-bg-warning"><i class="bi bi-envelope-open"></i> {{ ticket.get_estado_display }}</span>
+{% elif ticket.estado == 'EN_ATENCION' %}
+  <span class="badge text-bg-primary"><i class="bi bi-chat-dots"></i> {{ ticket.get_estado_display }}</span>
+{% else %}
+  <span class="badge text-bg-success"><i class="bi bi-check-circle"></i> {{ ticket.get_estado_display }}</span>
+{% endif %}

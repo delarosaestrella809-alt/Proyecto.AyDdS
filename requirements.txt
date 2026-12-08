@@ -1,0 +1,21 @@
+# ============================================================
+# PetShop - Dependencias del proyecto
+# Analisis y Diseno de Software
+# Equipo: Estrella De la Rosa Galicia y Aldo Ugalde Mendoza
+# ============================================================
+
+# Framework web (MVT)
+Django==5.2.19
+
+# Conector de MariaDB / MySQL para Django (el que recomienda Django)
+mysqlclient==2.3.2
+
+# Conector alterno, escrito solo en Python. Se usa cuando el sistema
+# bloquea el archivo compilado de mysqlclient (ver README, decision 35).
+PyMySQL==1.2.4
+
+# Lectura de variables de entorno desde el archivo .env
+python-dotenv==1.2.4
+
+# Manejo de imagenes (ImageField de productos)
+Pillow==13.0.0

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% comment %}
+  Alta y modificación de artículos (RF-05, solo Administrador).
+
+  Si faltan datos obligatorios el formulario regresa con los errores y no
+  se guarda nada.
+{% endcomment %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <i class="bi bi-box-seam"></i> {{ titulo }}
+      </div>
+      <div class="card-body">
+        {# enctype hace falta para poder subir la imagen del artículo #}
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          {% include 'parciales/_formulario.html' with formulario=formulario %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-save"></i> Guardar
+            </button>
+            <a href="{% url 'catalogo:inventario' %}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

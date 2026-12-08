@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% comment %}
+  Página "Acceso denegado" (RNF-03).
+
+  Se muestra cuando un usuario conectado intenta abrir una pantalla que no
+  le corresponde según la matriz de acceso por rol.
+{% endcomment %}
+
+{% block titulo %}Acceso denegado{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card border-danger shadow-sm text-center">
+      <div class="card-body p-4 p-md-5">
+        <i class="bi bi-shield-lock text-danger" style="font-size:3rem"></i>
+        <h1 class="h3 mt-3">Acceso denegado</h1>
+        <p class="text-muted mb-1">
+          Tu rol
+          {% if user.is_authenticated %}
+            (<strong>{{ user.get_rol_display }}</strong>)
+          {% endif %}
+          no tiene permiso para usar esta función del sistema.
+        </p>
+        <p class="text-muted small">Error 403</p>
+
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
+          {% if user.is_authenticated %}
+            <a href="{% url 'usuarios:inicio' %}" class="btn btn-primary">
+              <i class="bi bi-house"></i> Ir a mi pantalla principal
+            </a>
+          {% else %}
+            <a href="{% url 'usuarios:login' %}" class="btn btn-primary">
+              <i class="bi bi-box-arrow-in-right"></i> Iniciar sesión
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

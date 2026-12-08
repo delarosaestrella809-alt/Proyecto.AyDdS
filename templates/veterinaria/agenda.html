@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% comment %}
+  P-16 Agenda del veterinario (RF-16).
+
+  El veterinario ve únicamente sus citas del día elegido y registra el
+  diagnóstico de cada una, con lo que la cita pasa a «Atendida».
+{% endcomment %}
+
+{% block titulo %}Agenda veterinaria{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Mi agenda</h1>
+  {% if pendientes %}
+    <span class="badge text-bg-warning fs-6">
+      <i class="bi bi-clipboard-pulse"></i>
+      {{ pendientes }} por atender
+    </span>
+  {% endif %}
+</div>
+
+<!-- Navegación por días -->
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <a href="?fecha={{ ayer|date:'Y-m-d' }}" class="btn btn-sm btn-outline-dark">
+        <i class="bi bi-chevron-left"></i> Día anterior
+      </a>
+
+      <div class="text-center">
+        <div class="fw-bold">{{ dia|date:"l d \d\e F \d\e Y" }}</div>
+        {% if dia == hoy %}
+          <span class="badge text-bg-warning">Hoy</span>
+        {% endif %}
+      </div>
+
+      <a href="?fecha={{ manana|date:'Y-m-d' }}" class="btn btn-sm btn-outline-dark">
+        Día siguiente <i class="bi bi-chevron-right"></i>
+      </a>
+    </div>
+
+    <form method="get" class="row g-2 align-items-end mt-2">
+      <div class="col-8 col-md-4">
+        <label for="fecha" class="form-label small fw-semibold mb-1">Ir a otro día</label>
+        <input type="date" name="fecha" id="fecha" class="form-control form-control-sm"
+               value="{{ dia|date:'Y-m-d' }}">
+      </div>
+      <div class="col-4 col-md-2 d-grid">
+        <button type="submit" class="btn btn-sm btn-dark">Ver</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Citas del día -->
+{% for cita in citas %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <div class="fs-5 fw-bold">
+            {{ cita.fecha_hora|date:"H:i" }} &mdash; {{ cita.mascota.nombre }}
+          </div>
+          <div class="text-muted small">
+            {{ cita.mascota.get_especie_display }}
+            {% if cita.mascota.raza %}&mdash; {{ cita.mascota.raza }}{% endif %}
+            {% if cita.mascota.edad %}&mdash; {{ cita.mascota.edad }}{% endif %}
+            {% if cita.mascota.peso %}&mdash; {{ cita.mascota.peso }} kg{% endif %}
+          </div>
+          <div class="text-muted small">
+            <i class="bi bi-person"></i> {{ cita.mascota.dueno.nombre_completo }}
+            &mdash; {{ cita.mascota.dueno.telefono }}
+          </div>
+          <div class="mt-1">
+            <span class="badge text-bg-light border">{{ cita.servicio.nombre }}</span>
+          </div>
+        </div>
+        {% include 'parciales/_estado_cita.html' with cita=cita %}
+      </div>
+
+      <div class="alert alert-light border mt-3 mb-3 small">
+        <strong>Motivo:</strong><br>
+        {{ cita.motivo|linebreaksbr }}
+      </div>
+
+      {% if cita.estado == 'AGENDADA' %}
+        <form method="post"
+              action="{% url 'veterinaria:registrar_diagnostico' cita.pk %}" novalidate>
+          {% csrf_token %}
+          <label for="diagnostico-{{ cita.pk }}" class="form-label fw-semibold">
+            Diagnóstico <span class="text-danger">*</span>
+          </label>
+          <textarea name="diagnostico" id="diagnostico-{{ cita.pk }}" rows="3"
+                    class="form-control mb-2" required
+                    placeholder="Hallazgos, tratamiento e indicaciones"></textarea>
+          <button type="submit" class="btn btn-warning">
+            <i class="bi bi-clipboard-check"></i> Guardar y marcar como atendida
+          </button>
+        </form>
+      {% elif cita.diagnostico %}
+        <div class="alert alert-success mb-0 small">
+          <strong>Diagnóstico registrado:</strong><br>
+          {{ cita.diagnostico|linebreaksbr }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% empty %}
+  <div class="card shadow-sm">
+    <div class="card-body text-center text-muted py-5">
+      <i class="bi bi-calendar-check" style="font-size:3rem"></i>
+      <p class="mt-3 mb-0">No tienes citas agendadas para este día.</p>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

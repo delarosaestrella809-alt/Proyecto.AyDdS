@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% comment %}
+  Confirmación para eliminar una dirección (RF-03).
+
+  El borrado se hace por POST para que no ocurra por accidente al abrir un
+  enlace y para que la proteccion CSRF lo cubra (RNF-03).
+{% endcomment %}
+
+{% block titulo %}Eliminar dirección{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-header bg-white fw-bold text-danger">
+        <i class="bi bi-trash"></i> Eliminar dirección
+      </div>
+      <div class="card-body">
+        <p>¿Seguro que quieres eliminar esta dirección?</p>
+
+        <div class="border rounded p-3 bg-light mb-3">
+          <div class="fw-semibold">{{ direccion.calle_numero }}</div>
+          <div class="text-muted small">
+            {{ direccion.colonia }}, {{ direccion.ciudad }} &mdash;
+            C.P. {{ direccion.codigo_postal }}
+          </div>
+        </div>
+
+        <p class="text-muted small">
+          Dejará de aparecer al elegir el envío. Los pedidos que ya enviamos a
+          este domicilio conservan su dirección.
+        </p>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">
+              <i class="bi bi-trash"></i> Sí, eliminar
+            </button>
+            <a href="{% url 'usuarios:perfil' %}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load formato_moneda %}
+{% comment %}
+  P-06 Confirmar compra (RF-10).
+
+  Segundo y último paso de la compra (RNF-01): el cliente elige dirección
+  y método de pago, adjunta la receta si hace falta y confirma.
+{% endcomment %}
+
+{% block titulo %}Confirmar compra{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-1">Confirmar compra</h1>
+<p class="text-muted small mb-4">Paso 2 de 2: revisa tu pedido y confirma.</p>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+
+  <div class="row g-4">
+    <!-- ---------------- Datos del envío y del pago ---------------- -->
+    <div class="col-12 col-lg-7">
+      {% if formulario.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for error in formulario.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Dirección de envío -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-header bg-white fw-bold">
+          <i class="bi bi-geo-alt"></i> Dirección de envío
+        </div>
+        <div class="card-body">
+          {% for opcion in formulario.direccion %}
+            <div class="form-check border rounded p-3 mb-2 ps-5">
+              {{ opcion.tag }}
+              <label class="form-check-label" for="{{ opcion.id_for_label }}">
+                {{ opcion.choice_label }}
+              </label>
+            </div>
+          {% endfor %}
+
+          {% for error in formulario.direccion.errors %}
+            <div class="text-danger small">
+              <i class="bi bi-exclamation-circle"></i> {{ error }}
+            </div>
+          {% endfor %}
+
+          <a href="{% url 'usuarios:direccion_nueva' %}" class="btn btn-sm btn-outline-dark mt-2">
+            <i class="bi bi-plus-lg"></i> Agregar otra dirección
+          </a>
+        </div>
+      </div>
+
+      <!-- Método de pago -->
+      <div class="card shadow-sm mb-3">
+        <div class="card-header bg-white fw-bold">
+          <i class="bi bi-credit-card"></i> Método de pago
+        </div>
+        <div class="card-body">
+          {% for opcion in formulario.metodo_pago %}
+            <div class="form-check border rounded p-3 mb-2 ps-5">
+              {{ opcion.tag }}
+              <label class="form-check-label" for="{{ opcion.id_for_label }}">
+                {{ opcion.choice_label }}
+              </label>
+            </div>
+          {% endfor %}
+
+          {% for error in formulario.metodo_pago.errors %}
+            <div class="text-danger small">
+              <i class="bi bi-exclamation-circle"></i> {{ error }}
+            </div>
+          {% endfor %}
+
+          <p class="text-muted small mb-0 mt-2">
+            El cobro es simulado: este proyecto escolar no conecta con una
+            pasarela de pago real.
+          </p>
+        </div>
+      </div>
+
+      <!-- Receta médica -->
+      {% if requiere_receta %}
+        <div class="card shadow-sm border-warning mb-3">
+          <div class="card-header bg-white fw-bold text-warning-emphasis">
+            <i class="bi bi-prescription2"></i> Receta médica (obligatoria)
+          </div>
+          <div class="card-body">
+            <p class="small">
+              Tu pedido lleva medicamentos controlados. Adjunta la receta de
+              tu médico veterinario para que podamos surtirlo.
+            </p>
+            {{ formulario.receta_adjunta }}
+            <div class="form-text">{{ formulario.receta_adjunta.help_text }}</div>
+            {% for error in formulario.receta_adjunta.errors %}
+              <div class="text-danger small mt-1">
+                <i class="bi bi-exclamation-circle"></i> {{ error }}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- ---------------- Resumen del pedido ---------------- -->
+    <div class="col-12 col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-bold">Tu pedido</div>
+        <div class="card-body">
+          {% for item in items %}
+            <div class="d-flex justify-content-between mb-2">
+              <div class="pe-2">
+                <div class="small fw-semibold">{{ item.producto.nombre }}</div>
+                <div class="text-muted small">
+                  {{ item.cantidad }} x {{ item.producto.precio|pesos }}
+                </div>
+              </div>
+              <div class="text-nowrap">{{ item.subtotal|pesos }}</div>
+            </div>
+          {% endfor %}
+
+          <hr>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="fw-bold">Total</span>
+            <span class="fs-4 fw-bold">{{ total|pesos }}</span>
+          </div>
+
+          <button type="submit" class="btn btn-warning w-100">
+            <i class="bi bi-bag-check"></i> Confirmar y pagar
+          </button>
+          <a href="{% url 'pedidos:carrito' %}" class="btn btn-link w-100 mt-1">
+            Volver al carrito
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

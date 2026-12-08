@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% comment %}
+  P-09 Conversación del ticket, lado del cliente (RF-14).
+
+  El cliente ve el estado, las respuestas de Soporte y puede escribir
+  mientras el ticket no esté cerrado.
+{% endcomment %}
+
+{% block titulo %}Solicitud #{{ ticket.pk }}{% endblock %}
+
+{% block contenido %}
+<nav aria-label="Ruta">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'soporte:ayuda' %}">Ayuda</a></li>
+    <li class="breadcrumb-item active">Solicitud #{{ ticket.pk }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 mb-0">{{ ticket.asunto }}</h1>
+  {% include 'parciales/_estado_ticket.html' with ticket=ticket %}
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-8">
+    {% include 'parciales/_conversacion.html' with respuestas=respuestas ticket=ticket %}
+
+    {% if ticket.esta_cerrado %}
+      <div class="alert alert-success mt-3 d-flex gap-2 align-items-center">
+        <i class="bi bi-check-circle"></i>
+        Esta solicitud ya se cerró. Si necesitas algo más, levanta una nueva
+        desde la pantalla de Ayuda.
+      </div>
+    {% else %}
+      <div class="card shadow-sm mt-3">
+        <div class="card-body">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'parciales/_formulario.html' with formulario=formulario %}
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-send"></i> Enviar mensaje
+            </button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Datos de la solicitud -->
+  <div class="col-12 col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">Datos de la solicitud</div>
+      <div class="card-body">
+        <div class="mb-2">
+          <div class="small text-muted">Tipo</div>
+          <div>{{ ticket.get_tipo_display }}</div>
+        </div>
+        <div class="mb-2">
+          <div class="small text-muted">Fecha</div>
+          <div>{{ ticket.fecha|date:"d/m/Y H:i" }}</div>
+        </div>
+        {% if ticket.pedido %}
+          <div class="mb-2">
+            <div class="small text-muted">Pedido relacionado</div>
+            <a href="{% url 'pedidos:detalle_mi_pedido' ticket.pedido.pk %}">
+              {{ ticket.pedido.folio }}
+            </a>
+            <div class="mt-1">
+              {% include 'parciales/_estado_pedido.html' with pedido=ticket.pedido %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

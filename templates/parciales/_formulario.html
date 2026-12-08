@@ -1,0 +1,38 @@
+{% comment %}
+  Dibuja un formulario de Django con el estilo de Bootstrap 5.
+
+  Se usa así:
+      {% include 'parciales/_formulario.html' with formulario=formulario %}
+
+  Muestra la etiqueta, el campo, su texto de ayuda y los errores de
+  validación que devuelva el servidor.
+{% endcomment %}
+
+{% if formulario.non_field_errors %}
+  <div class="alert alert-danger">
+    {% for error in formulario.non_field_errors %}
+      <div>{{ error }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% for campo in formulario %}
+  <div class="mb-3">
+    <label for="{{ campo.id_for_label }}" class="form-label">
+      {{ campo.label }}
+      {% if campo.field.required %}<span class="text-danger">*</span>{% endif %}
+    </label>
+
+    {{ campo }}
+
+    {% if campo.help_text %}
+      <div class="form-text">{{ campo.help_text }}</div>
+    {% endif %}
+
+    {% for error in campo.errors %}
+      <div class="invalid-feedback d-block">
+        <i class="bi bi-exclamation-circle"></i> {{ error }}
+      </div>
+    {% endfor %}
+  </div>
+{% endfor %}

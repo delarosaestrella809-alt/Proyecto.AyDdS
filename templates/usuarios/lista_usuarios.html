@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% comment %}
+  P-14 Usuarios y roles (RF-04, solo Administrador).
+
+  Lista todas las cuentas con su rol y su estado, y permite crear cuentas
+  de personal y activarlas o desactivarlas.
+{% endcomment %}
+
+{% block titulo %}Usuarios y roles{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-0">Usuarios y roles</h1>
+    <p class="text-muted small mb-0">{{ total }} cuenta{{ total|pluralize }}</p>
+  </div>
+  <a href="{% url 'usuarios:usuario_nuevo' %}" class="btn btn-warning">
+    <i class="bi bi-person-plus"></i> Nueva cuenta de personal
+  </a>
+</div>
+
+<!-- ---------------- Buscador y filtros ---------------- -->
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="q" class="form-label small fw-semibold mb-1">Buscar</label>
+        <input type="search" name="q" id="q" class="form-control form-control-sm"
+               placeholder="Nombre o correo" value="{{ busqueda }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="rol" class="form-label small fw-semibold mb-1">Rol</label>
+        <select name="rol" id="rol" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          {% for valor, etiqueta in roles %}
+            <option value="{{ valor }}" {% if rol_elegido == valor %}selected{% endif %}>
+              {{ etiqueta }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="estado" class="form-label small fw-semibold mb-1">Estado</label>
+        <select name="estado" id="estado" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          <option value="activos" {% if estado == 'activos' %}selected{% endif %}>Activos</option>
+          <option value="inactivos" {% if estado == 'inactivos' %}selected{% endif %}>Desactivados</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-sm btn-dark">
+          <i class="bi bi-search"></i> Filtrar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ---------------- Tabla de cuentas ---------------- -->
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Correo</th>
+          <th scope="col">Teléfono</th>
+          <th scope="col">Rol</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="text-end">Accion</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cuenta in usuarios %}
+          <tr class="{% if not cuenta.is_active %}table-secondary{% endif %}">
+            <td class="fw-semibold">
+              {{ cuenta.nombre_completo }}
+              {% if cuenta == user %}
+                <span class="badge text-bg-info">Tu cuenta</span>
+              {% endif %}
+            </td>
+            <td class="small">{{ cuenta.correo }}</td>
+            <td class="small">{{ cuenta.telefono }}</td>
+            <td>
+              {% if cuenta.rol == 'ADMINISTRADOR' %}
+                <span class="badge text-bg-dark">{{ cuenta.get_rol_display }}</span>
+              {% elif cuenta.rol == 'CLIENTE' %}
+                <span class="badge text-bg-light border">{{ cuenta.get_rol_display }}</span>
+              {% else %}
+                <span class="badge text-bg-primary">{{ cuenta.get_rol_display }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if cuenta.is_active %}
+                <span class="badge text-bg-success">Activa</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Desactivada</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              {% if cuenta != user %}
+                <a href="{% url 'usuarios:usuario_cambiar_estado' cuenta.pk %}"
+                   class="btn btn-sm {% if cuenta.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                  {% if cuenta.is_active %}Desactivar{% else %}Activar{% endif %}
+                </a>
+              {% else %}
+                <span class="text-muted small">&mdash;</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              No hay cuentas que coincidan con la búsqueda.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

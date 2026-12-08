@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% comment %}
+  Alta y edición de servicios veterinarios (RF-16, solo Administrador).
+{% endcomment %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <i class="bi bi-clipboard-pulse"></i> {{ titulo }}
+      </div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include 'parciales/_formulario.html' with formulario=formulario %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-save"></i> Guardar
+            </button>
+            <a href="{% url 'veterinaria:servicios' %}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

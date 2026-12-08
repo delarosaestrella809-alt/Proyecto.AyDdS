@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load formato_moneda %}
+{% comment %}
+  P-08 Servicio veterinario (RF-16).
+
+  Tres bloques en una sola pantalla: las mascotas del cliente, sus citas
+  próximas y el historial de las que ya pasaron.
+{% endcomment %}
+
+{% block titulo %}Servicio veterinario{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0"><i class="bi bi-heart-pulse"></i> Servicio veterinario</h1>
+  <a href="{% url 'veterinaria:agendar' %}" class="btn btn-warning">
+    <i class="bi bi-calendar-plus"></i> Agendar cita
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- ---------------- Mis mascotas ---------------- -->
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-bold"><i class="bi bi-house-heart"></i> Mis mascotas</span>
+        <a href="{% url 'veterinaria:mascota_nueva' %}" class="btn btn-sm btn-outline-dark">
+          <i class="bi bi-plus-lg"></i> Registrar
+        </a>
+      </div>
+      <div class="card-body">
+        {% for mascota in mascotas %}
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-semibold">{{ mascota.nombre }}</div>
+                <div class="text-muted small">
+                  {{ mascota.get_especie_display }}
+                  {% if mascota.raza %}&mdash; {{ mascota.raza }}{% endif %}
+                </div>
+                <div class="text-muted small">
+                  {% if mascota.edad %}{{ mascota.edad }}{% endif %}
+                  {% if mascota.peso %}
+                    {% if mascota.edad %}&mdash;{% endif %} {{ mascota.peso }} kg
+                  {% endif %}
+                </div>
+              </div>
+              <div class="d-flex gap-1">
+                <a href="{% url 'veterinaria:mascota_editar' mascota.pk %}"
+                   class="btn btn-sm btn-outline-primary" title="Editar">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{% url 'veterinaria:mascota_eliminar' mascota.pk %}"
+                   class="btn btn-sm btn-outline-danger" title="Dar de baja">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="text-center text-muted py-4">
+            <i class="bi bi-house-heart" style="font-size:2.5rem"></i>
+            <p class="mt-3 mb-2">Todavía no registras ninguna mascota.</p>
+            <a href="{% url 'veterinaria:mascota_nueva' %}" class="btn btn-sm btn-warning">
+              Registrar mi primera mascota
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Servicios que ofrece la clínica -->
+    {% if servicios %}
+      <div class="card shadow-sm mt-3">
+        <div class="card-header bg-white fw-bold">
+          <i class="bi bi-clipboard-pulse"></i> Nuestros servicios
+        </div>
+        <ul class="list-group list-group-flush">
+          {% for servicio in servicios %}
+            <li class="list-group-item d-flex justify-content-between align-items-start">
+              <div class="pe-2">
+                <div class="fw-semibold">{{ servicio.nombre }}</div>
+                <div class="text-muted small">{{ servicio.descripcion|truncatechars:70 }}</div>
+                <div class="text-muted small">{{ servicio.duracion_min }} minutos</div>
+              </div>
+              <span class="fw-bold text-nowrap">{{ servicio.precio|pesos }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ---------------- Mis citas ---------------- -->
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <i class="bi bi-calendar-week"></i> Próximas citas
+      </div>
+      <div class="card-body">
+        {% for cita in proximas %}
+          <div class="border rounded p-3 mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+              <div>
+                <div class="fw-semibold">
+                  {{ cita.fecha_hora|date:"l d/m/Y" }} a las {{ cita.fecha_hora|date:"H:i" }}
+                </div>
+                <div class="text-muted small">
+                  {{ cita.mascota.nombre }} &mdash; {{ cita.servicio.nombre }}
+                </div>
+                <div class="text-muted small">
+                  Atiende: {{ cita.veterinario.nombre_completo }}
+                </div>
+              </div>
+              {% include 'parciales/_estado_cita.html' with cita=cita %}
+            </div>
+
+            <p class="text-muted small mt-2 mb-2">{{ cita.motivo|truncatechars:120 }}</p>
+
+            {% if cita.se_puede_cancelar %}
+              <form method="post" action="{% url 'veterinaria:cancelar_cita' cita.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-x-circle"></i> Cancelar cita
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        {% empty %}
+          <div class="text-center text-muted py-4">
+            <i class="bi bi-calendar-x" style="font-size:2.5rem"></i>
+            <p class="mt-3 mb-2">No tienes citas agendadas.</p>
+            <a href="{% url 'veterinaria:agendar' %}" class="btn btn-sm btn-warning">
+              Agendar una cita
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Historial -->
+    {% if historial %}
+      <div class="card shadow-sm mt-3">
+        <div class="card-header bg-white fw-bold">
+          <i class="bi bi-clock-history"></i> Citas anteriores
+        </div>
+        <div class="card-body">
+          {% for cita in historial %}
+            <div class="border rounded p-3 mb-2">
+              <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                <div>
+                  <div class="fw-semibold">
+                    {{ cita.fecha_hora|date:"d/m/Y H:i" }} &mdash; {{ cita.mascota.nombre }}
+                  </div>
+                  <div class="text-muted small">{{ cita.servicio.nombre }}</div>
+                </div>
+                {% include 'parciales/_estado_cita.html' with cita=cita %}
+              </div>
+
+              {% if cita.diagnostico %}
+                <div class="alert alert-light border mt-2 mb-0 small">
+                  <strong>Diagnóstico:</strong><br>
+                  {{ cita.diagnostico|linebreaksbr }}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

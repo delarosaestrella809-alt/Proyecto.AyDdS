@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load formato_moneda %}
+{% comment %}
+  P-13 Detalle del ticket para Soporte (RF-14).
+
+  Desde aquí se responde al cliente, se autoriza la devolución del pedido
+  y se cierra la solicitud.
+{% endcomment %}
+
+{% block titulo %}Ticket #{{ ticket.pk }}{% endblock %}
+
+{% block contenido %}
+<nav aria-label="Ruta">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'soporte:bandeja' %}">Bandeja de tickets</a></li>
+    <li class="breadcrumb-item active">Ticket #{{ ticket.pk }}</li>
+  </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h4 mb-0">{{ ticket.asunto }}</h1>
+  {% include 'parciales/_estado_ticket.html' with ticket=ticket %}
+</div>
+
+<div class="row g-4">
+  <!-- ---------------- Conversación ---------------- -->
+  <div class="col-12 col-lg-7">
+    {% include 'parciales/_conversacion.html' with respuestas=respuestas ticket=ticket %}
+
+    {% if ticket.esta_cerrado %}
+      <div class="alert alert-success mt-3 d-flex gap-2 align-items-center">
+        <i class="bi bi-check-circle"></i> Este ticket ya está cerrado.
+      </div>
+    {% else %}
+      <div class="card shadow-sm mt-3">
+        <div class="card-header bg-white fw-bold">Responder al cliente</div>
+        <div class="card-body">
+          <form method="post" action="{% url 'soporte:responder' ticket.pk %}" novalidate>
+            {% csrf_token %}
+            {% include 'parciales/_formulario.html' with formulario=formulario %}
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-send"></i> Enviar respuesta
+            </button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ---------------- Datos y acciones ---------------- -->
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-white fw-bold">Datos del ticket</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="small text-muted">Cliente</div>
+            <div>{{ ticket.cliente.nombre_completo }}</div>
+          </div>
+          <div class="col-6">
+            <div class="small text-muted">Teléfono</div>
+            <div>{{ ticket.cliente.telefono }}</div>
+          </div>
+          <div class="col-12">
+            <div class="small text-muted">Correo</div>
+            <div class="small">{{ ticket.cliente.correo }}</div>
+          </div>
+          <div class="col-6">
+            <div class="small text-muted">Tipo</div>
+            <div>{{ ticket.get_tipo_display }}</div>
+          </div>
+          <div class="col-6">
+            <div class="small text-muted">Fecha</div>
+            <div>{{ ticket.fecha|date:"d/m/Y H:i" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pedido relacionado -->
+    {% if ticket.pedido %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-header bg-white fw-bold">Pedido relacionado</div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold">{{ ticket.pedido.folio }}</span>
+            {% include 'parciales/_estado_pedido.html' with pedido=ticket.pedido %}
+          </div>
+          <div class="small text-muted mb-1">
+            {{ ticket.pedido.fecha|date:"d/m/Y H:i" }} &mdash;
+            {{ ticket.pedido.total|pesos }}
+          </div>
+          <div class="small text-muted">{{ ticket.pedido.direccion.completa }}</div>
+
+          {% if ticket.pedido.receta_adjunta %}
+            <a href="{% url 'pedidos:ver_receta' ticket.pedido.pk %}" target="_blank"
+               class="btn btn-sm btn-outline-danger mt-2">
+              <i class="bi bi-file-earmark-medical"></i> Ver receta
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- Acciones de Soporte -->
+    {% if not ticket.esta_cerrado %}
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-bold">Acciones</div>
+        <div class="card-body d-grid gap-2">
+
+          {% if ticket.es_devolucion and ticket.pedido %}
+            {% if ticket.puede_aprobar_devolucion %}
+              <form method="post" action="{% url 'soporte:aprobar_devolucion' ticket.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-primary w-100">
+                  <i class="bi bi-arrow-return-left"></i> Autorizar la devolución
+                </button>
+              </form>
+              <p class="text-muted small mb-0">
+                El pedido pasará a «En devolución» y el cambio quedará en su
+                historial.
+              </p>
+            {% elif ticket.pedido.estado == 'EN_DEVOLUCION' %}
+              <form method="post" action="{% url 'soporte:completar_devolucion' ticket.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-dark w-100">
+                  <i class="bi bi-check2-all" ></i> Marcar como devuelto
+                </button>
+              </form>
+              <p class="text-muted small mb-0">
+                Úsalo cuando la mercancía ya regresó a la tienda.
+              </p>
+            {% else %}
+              <div class="alert alert-secondary small mb-0">
+                La devolución solo se puede autorizar cuando el pedido está
+                entregado. Ahora está en
+                «{{ ticket.pedido.get_estado_display }}».
+              </div>
+            {% endif %}
+          {% endif %}
+
+          <form method="post" action="{% url 'soporte:cerrar_ticket' ticket.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-success w-100">
+              <i class="bi bi-check-circle"></i> Cerrar el ticket
+            </button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

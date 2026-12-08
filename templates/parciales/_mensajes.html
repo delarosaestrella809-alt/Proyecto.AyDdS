@@ -1,0 +1,17 @@
+{% comment %}
+  Avisos del sistema (django.contrib.messages).
+
+  El color lo define MESSAGE_TAGS en settings.py: success -> verde,
+  error -> rojo, warning -> amarillo, info -> azul.
+{% endcomment %}
+{% if messages %}
+  <div class="mb-3">
+    {% for mensaje in messages %}
+      <div class="alert alert-{{ mensaje.tags }} alert-dismissible fade show" role="alert">
+        {{ mensaje }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"
+                aria-label="Cerrar"></button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

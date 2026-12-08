@@ -1,0 +1,63 @@
+/* ==========================================================
+   Estilos propios de PetShop
+
+   Bootstrap 5 resuelve casi todo el diseno; aqui solo van los
+   ajustes que la tienda necesita. El sitio debe verse bien
+   desde 360 px de ancho (RNF-02).
+   ========================================================== */
+
+:root {
+  --petshop-naranja: #ffc107;
+  --petshop-oscuro: #212529;
+}
+
+/* Tarjetas de producto y de formulario: sombra suave y bordes redondeados */
+.card {
+  border-radius: .75rem;
+}
+
+/* El menu lateral del panel resalta la seccion abierta */
+.nav-pills .nav-link {
+  color: var(--petshop-oscuro);
+  text-align: left;
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--petshop-oscuro);
+  color: #fff;
+}
+
+/* En pantallas pequenas (celular de 360 px) se reduce el texto grande */
+@media (max-width: 575.98px) {
+  h1, .h1 { font-size: 1.5rem; }
+  h2, .h2 { font-size: 1.3rem; }
+  .table-responsive { font-size: .9rem; }
+}
+
+/* Etiqueta de los campos obligatorios de los formularios */
+.form-label .text-danger {
+  font-weight: 700;
+}
+
+/* ==========================================================
+   Sección con fotografía de fondo (página «Sobre PetShop»)
+   ========================================================== */
+
+.seccion-con-fondo {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Tarjetas que van encima de la fotografía: casi blancas, para que el
+   texto se lea sin tapar del todo la imagen. */
+.tarjeta-translucida {
+  background-color: rgba(255, 255, 255, .94);
+}
+
+/* En celular la fotografía se fija menos alta para no empujar el texto */
+@media (max-width: 575.98px) {
+  .seccion-con-fondo {
+    background-position: center top;
+  }
+}

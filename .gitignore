@@ -1,0 +1,20 @@
+# Variables de entorno con credenciales (NO se suben al repositorio)
+.env
+
+# Entorno virtual de Python
+venv/
+
+# Archivos subidos por los usuarios (imágenes de productos, recetas)
+media/
+
+# Cache de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Base de datos local de pruebas
+*.sqlite3
+
+# Configuración de editores
+.vscode/
+.idea/

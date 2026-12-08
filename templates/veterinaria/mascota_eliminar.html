@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% comment %}
+  Confirmación para dar de baja una mascota (RF-16).
+
+  No se borra de la base de datos: sus citas anteriores conservan el
+  diagnóstico que escribió el veterinario.
+{% endcomment %}
+
+{% block titulo %}Dar de baja a {{ mascota.nombre }}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card border-danger shadow-sm">
+      <div class="card-header bg-white fw-bold text-danger">
+        <i class="bi bi-trash"></i> Dar de baja a {{ mascota.nombre }}
+      </div>
+      <div class="card-body">
+        <div class="border rounded p-3 bg-light mb-3">
+          <div class="fw-semibold">{{ mascota.nombre }}</div>
+          <div class="text-muted small">
+            {{ mascota.get_especie_display }}
+            {% if mascota.raza %}&mdash; {{ mascota.raza }}{% endif %}
+          </div>
+        </div>
+
+        <p>Dejará de aparecer en tu lista y al agendar citas.</p>
+
+        {% if mascota.citas.exists %}
+          <div class="alert alert-warning small">
+            <i class="bi bi-exclamation-triangle"></i>
+            Si tiene citas agendadas, se cancelarán. Las citas ya atendidas
+            se conservan con su diagnóstico.
+          </div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">
+              <i class="bi bi-trash"></i> Sí, dar de baja
+            </button>
+            <a href="{% url 'veterinaria:inicio' %}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

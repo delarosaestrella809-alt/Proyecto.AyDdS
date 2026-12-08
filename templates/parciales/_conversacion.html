@@ -1,0 +1,44 @@
+{% comment %}
+  Conversación de un ticket: la misma lista de mensajes que ven el cliente
+  y la persona de Soporte.
+
+  Uso: {% include 'parciales/_conversacion.html' with respuestas=respuestas ticket=ticket %}
+{% endcomment %}
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-bold">
+    <i class="bi bi-chat-left-text"></i> Conversación
+  </div>
+  <div class="card-body">
+    <!-- El primer mensaje siempre es la solicitud original del cliente -->
+    <div class="d-flex mb-3">
+      <div class="border rounded p-3 bg-body-secondary" style="max-width:85%">
+        <div class="small fw-semibold">{{ ticket.cliente.nombre_completo }}</div>
+        <div class="small text-muted mb-2">{{ ticket.fecha|date:"d/m/Y H:i" }}</div>
+        <div>{{ ticket.descripcion|linebreaksbr }}</div>
+      </div>
+    </div>
+
+    {% for respuesta in respuestas %}
+      {% if respuesta.es_de_soporte %}
+        <div class="d-flex justify-content-end mb-3">
+          <div class="border rounded p-3 bg-warning-subtle" style="max-width:85%">
+            <div class="small fw-semibold">
+              {{ respuesta.autor.nombre_completo }}
+              <span class="badge text-bg-dark">Soporte</span>
+            </div>
+            <div class="small text-muted mb-2">{{ respuesta.fecha|date:"d/m/Y H:i" }}</div>
+            <div>{{ respuesta.mensaje|linebreaksbr }}</div>
+          </div>
+        </div>
+      {% else %}
+        <div class="d-flex mb-3">
+          <div class="border rounded p-3 bg-body-secondary" style="max-width:85%">
+            <div class="small fw-semibold">{{ respuesta.autor.nombre_completo }}</div>
+            <div class="small text-muted mb-2">{{ respuesta.fecha|date:"d/m/Y H:i" }}</div>
+            <div>{{ respuesta.mensaje|linebreaksbr }}</div>
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

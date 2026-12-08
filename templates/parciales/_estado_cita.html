@@ -1,0 +1,12 @@
+{% comment %}
+  Etiqueta de color del estado de una cita.
+
+  Uso: {% include 'parciales/_estado_cita.html' with cita=cita %}
+{% endcomment %}
+{% if cita.estado == 'AGENDADA' %}
+  <span class="badge text-bg-primary"><i class="bi bi-calendar-check"></i> {{ cita.get_estado_display }}</span>
+{% elif cita.estado == 'ATENDIDA' %}
+  <span class="badge text-bg-success"><i class="bi bi-clipboard2-pulse"></i> {{ cita.get_estado_display }}</span>
+{% else %}
+  <span class="badge text-bg-secondary"><i class="bi bi-x-circle"></i> {{ cita.get_estado_display }}</span>
+{% endif %}

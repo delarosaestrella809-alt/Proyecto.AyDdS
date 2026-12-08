@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% comment %}
+  P-09 Ayuda (RF-14).
+
+  En la misma pantalla van el formulario de solicitud nueva y la lista de
+  los tickets que ya levantó el cliente.
+{% endcomment %}
+
+{% block titulo %}Ayuda{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3"><i class="bi bi-life-preserver"></i> Ayuda</h1>
+
+<div class="row g-4">
+  <!-- ---------------- Solicitud nueva ---------------- -->
+  <div class="col-12 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <i class="bi bi-plus-circle"></i> Nueva solicitud
+      </div>
+      <div class="card-body">
+        <p class="text-muted small">
+          ¿Tienes una duda o quieres devolver un pedido? Cuéntanos y el
+          equipo de soporte te responde por aquí mismo.
+        </p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include 'parciales/_formulario.html' with formulario=formulario %}
+
+          <button type="submit" class="btn btn-warning w-100">
+            <i class="bi bi-send"></i> Enviar solicitud
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------------- Mis tickets ---------------- -->
+  <div class="col-12 col-lg-7">
+    <h2 class="h5 mb-3">Mis solicitudes</h2>
+
+    {% for ticket in tickets %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div>
+              <div class="fw-semibold">#{{ ticket.pk }} &mdash; {{ ticket.asunto }}</div>
+              <div class="text-muted small">
+                {{ ticket.get_tipo_display }} &mdash;
+                {{ ticket.fecha|date:"d/m/Y H:i" }}
+                {% if ticket.pedido %}
+                  &mdash; pedido {{ ticket.pedido.folio }}
+                {% endif %}
+              </div>
+            </div>
+            {% include 'parciales/_estado_ticket.html' with ticket=ticket %}
+          </div>
+
+          <p class="text-muted small mt-2 mb-2">
+            {{ ticket.descripcion|truncatechars:120 }}
+          </p>
+
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted small">
+              {% if ticket.total_respuestas %}
+                <i class="bi bi-chat-left-text"></i>
+                {{ ticket.total_respuestas }} mensaje{{ ticket.total_respuestas|pluralize }}
+              {% else %}
+                <i class="bi bi-hourglass-split"></i> Sin respuesta todavía
+              {% endif %}
+            </span>
+            <a href="{% url 'soporte:mi_ticket' ticket.pk %}"
+               class="btn btn-sm btn-outline-dark">
+              Ver conversación
+            </a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="card shadow-sm">
+        <div class="card-body text-center text-muted py-5">
+          <i class="bi bi-chat-square-dots" style="font-size:2.5rem"></i>
+          <p class="mt-3 mb-0">Todavía no has levantado ninguna solicitud.</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

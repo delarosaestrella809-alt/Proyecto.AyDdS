@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load formato_moneda %}
+{% comment %}
+  P-07 Mis pedidos (RF-13).
+
+  El cliente solo ve sus propios pedidos, con su estado y su fecha.
+{% endcomment %}
+
+{% block titulo %}Mis pedidos{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3"><i class="bi bi-box-seam"></i> Mis pedidos</h1>
+
+<!-- Filtro por estado -->
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="estado" class="form-label small fw-semibold mb-1">Estado</label>
+        <select name="estado" id="estado" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          {% for valor, etiqueta in estados %}
+            <option value="{{ valor }}" {% if estado_elegido == valor %}selected{% endif %}>
+              {{ etiqueta }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-sm btn-dark">
+          <i class="bi bi-funnel"></i> Filtrar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% for pedido in pedidos %}
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+          <div class="fw-bold fs-5">{{ pedido.folio }}</div>
+          <div class="text-muted small">
+            {{ pedido.fecha|date:"d/m/Y H:i" }} &mdash;
+            {{ pedido.total_articulos }} artículo{{ pedido.total_articulos|pluralize }}
+          </div>
+          <div class="text-muted small">
+            <i class="bi bi-geo-alt"></i> {{ pedido.direccion.completa }}
+          </div>
+        </div>
+        <div class="text-end">
+          {% include 'parciales/_estado_pedido.html' with pedido=pedido %}
+          <div class="fs-5 fw-bold mt-1">{{ pedido.total|pesos }}</div>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <a href="{% url 'pedidos:detalle_mi_pedido' pedido.pk %}"
+           class="btn btn-sm btn-outline-dark">
+          <i class="bi bi-search"></i> Ver detalle y seguimiento
+        </a>
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <div class="card shadow-sm">
+    <div class="card-body text-center text-muted py-5">
+      <i class="bi bi-inbox" style="font-size:3rem"></i>
+      <p class="mt-3 mb-1">Todavía no tienes pedidos.</p>
+      <a href="{% url 'catalogo:lista' %}" class="btn btn-warning mt-2">
+        <i class="bi bi-shop"></i> Ir al catálogo
+      </a>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load formato_moneda %}
+{% comment %}
+  P-10 Inventario (RF-05 y RF-07).
+
+  Arriba, la alerta roja con los artículos que llegaron al stock mínimo.
+  Abajo, la tabla con buscador y filtro de categoría. Los botones de alta,
+  edición y baja solo los ve el Administrador.
+{% endcomment %}
+
+{% block titulo %}Inventario{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Inventario</h1>
+  {% if puede_editar %}
+    <a href="{% url 'catalogo:producto_nuevo' %}" class="btn btn-warning">
+      <i class="bi bi-plus-lg"></i> Nuevo artículo
+    </a>
+  {% endif %}
+</div>
+
+<!-- ---------------- Alerta de stock minimo (RF-07) ---------------- -->
+{% if total_alertas %}
+  <div class="alert alert-danger shadow-sm">
+    <div class="d-flex align-items-center gap-2 mb-2">
+      <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+      <strong>
+        {% if total_alertas == 1 %}
+          1 artículo llegó al stock mínimo
+        {% else %}
+          {{ total_alertas }} artículos llegaron al stock mínimo
+        {% endif %}
+      </strong>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Artículo</th>
+            <th scope="col">Categoría</th>
+            <th scope="col" class="text-end">Stock</th>
+            <th scope="col" class="text-end">Mínimo</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for producto in en_alerta %}
+            <tr>
+              <td>{{ producto.nombre }}</td>
+              <td>{{ producto.categoria.nombre }}</td>
+              <td class="text-end fw-bold">{{ producto.stock }}</td>
+              <td class="text-end">{{ producto.stock_minimo }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% else %}
+  <div class="alert alert-success shadow-sm d-flex align-items-center gap-2">
+    <i class="bi bi-check-circle-fill"></i>
+    Ningún artículo está en su stock mínimo.
+  </div>
+{% endif %}
+
+<!-- ---------------- Buscador y filtros ---------------- -->
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-5">
+        <label for="q" class="form-label small fw-semibold mb-1">Buscar artículo</label>
+        <input type="search" name="q" id="q" class="form-control form-control-sm"
+               placeholder="Nombre del artículo" value="{{ busqueda }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="categoria" class="form-label small fw-semibold mb-1">Categoría</label>
+        <select name="categoria" id="categoria" class="form-select form-select-sm">
+          <option value="">Todas</option>
+          {% for categoria in categorias %}
+            <option value="{{ categoria.pk }}"
+              {% if categoria_elegida and categoria_elegida.pk == categoria.pk %}selected{% endif %}>
+              {{ categoria.nombre }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label for="estado" class="form-label small fw-semibold mb-1">Estado</label>
+        <select name="estado" id="estado" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          <option value="activos" {% if estado == 'activos' %}selected{% endif %}>A la venta</option>
+          <option value="baja" {% if estado == 'baja' %}selected{% endif %}>Dados de baja</option>
+          <option value="alerta" {% if estado == 'alerta' %}selected{% endif %}>En alerta</option>
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-sm btn-dark">
+          <i class="bi bi-search"></i> Filtrar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ---------------- Tabla de articulos ---------------- -->
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Artículo</th>
+          <th scope="col">Categoría</th>
+          <th scope="col" class="text-end">Precio</th>
+          <th scope="col" class="text-end">Stock</th>
+          <th scope="col" class="text-end">Mínimo</th>
+          <th scope="col">Estado</th>
+          {% if puede_editar %}<th scope="col" class="text-end">Acciones</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for producto in productos %}
+          <tr class="{% if not producto.activo %}table-secondary{% elif producto.stock_bajo %}table-warning{% endif %}">
+            <td>
+              <div class="fw-semibold">{{ producto.nombre }}</div>
+              {% if producto.requiere_receta %}
+                <span class="badge text-bg-danger">
+                  <i class="bi bi-file-medical"></i> Receta
+                </span>
+              {% endif %}
+            </td>
+            <td>{{ producto.categoria.nombre }}</td>
+            <td class="text-end">{{ producto.precio|pesos }}</td>
+            <td class="text-end fw-bold">{{ producto.stock }}</td>
+            <td class="text-end text-muted">{{ producto.stock_minimo }}</td>
+            <td>
+              {% if not producto.activo %}
+                <span class="badge text-bg-secondary">Dado de baja</span>
+              {% elif producto.agotado %}
+                <span class="badge text-bg-dark">Agotado</span>
+              {% elif producto.stock_bajo %}
+                <span class="badge text-bg-warning">Stock mínimo</span>
+              {% else %}
+                <span class="badge text-bg-success">A la venta</span>
+              {% endif %}
+            </td>
+            {% if puede_editar %}
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a href="{% url 'catalogo:producto_editar' producto.pk %}"
+                     class="btn btn-outline-primary" title="Editar">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <a href="{% url 'catalogo:producto_cambiar_estado' producto.pk %}"
+                     class="btn {% if producto.activo %}btn-outline-danger{% else %}btn-outline-success{% endif %}"
+                     title="{% if producto.activo %}Dar de baja{% else %}Reactivar{% endif %}">
+                    <i class="bi {% if producto.activo %}bi-slash-circle{% else %}bi-arrow-counterclockwise{% endif %}"></i>
+                  </a>
+                </div>
+              </td>
+            {% endif %}
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{% if puede_editar %}7{% else %}6{% endif %}"
+                class="text-center text-muted py-4">
+              No hay artículos que coincidan con la búsqueda.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

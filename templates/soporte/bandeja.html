@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% comment %}
+  P-13 Bandeja de tickets (RF-14, solo Soporte).
+
+  Por omisión se ven los tickets que faltan por atender; con el filtro de
+  estado aparecen también los cerrados.
+{% endcomment %}
+
+{% block titulo %}Bandeja de tickets{% endblock %}
+
+{% block contenido %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Bandeja de tickets</h1>
+  <div class="d-flex gap-2">
+    {% if abiertos %}
+      <span class="badge text-bg-warning fs-6">
+        <i class="bi bi-envelope-open"></i> {{ abiertos }} sin atender
+      </span>
+    {% endif %}
+    {% if devoluciones %}
+      <span class="badge text-bg-danger fs-6">
+        <i class="bi bi-arrow-return-left"></i>
+        {{ devoluciones }} devolución{{ devoluciones|pluralize:"es" }}
+      </span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Buscador y filtros -->
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="q" class="form-label small fw-semibold mb-1">Buscar</label>
+        <input type="search" name="q" id="q" class="form-control form-control-sm"
+               placeholder="Asunto o cliente" value="{{ busqueda }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="estado" class="form-label small fw-semibold mb-1">Estado</label>
+        <select name="estado" id="estado" class="form-select form-select-sm">
+          <option value="">Pendientes de atender</option>
+          {% for valor, etiqueta in estados %}
+            <option value="{{ valor }}" {% if estado_elegido == valor %}selected{% endif %}>
+              {{ etiqueta }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="tipo" class="form-label small fw-semibold mb-1">Tipo</label>
+        <select name="tipo" id="tipo" class="form-select form-select-sm">
+          <option value="">Todos</option>
+          {% for valor, etiqueta in tipos %}
+            <option value="{{ valor }}" {% if tipo_elegido == valor %}selected{% endif %}>
+              {{ etiqueta }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button type="submit" class="btn btn-sm btn-dark">
+          <i class="bi bi-funnel"></i> Filtrar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tabla de tickets -->
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Asunto</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Tipo</th>
+          <th scope="col">Pedido</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Estado</th>
+          <th scope="col" class="text-end">Acción</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ticket in tickets %}
+          <tr>
+            <td class="fw-semibold">{{ ticket.pk }}</td>
+            <td>{{ ticket.asunto|truncatechars:40 }}</td>
+            <td class="small">{{ ticket.cliente.nombre_completo }}</td>
+            <td>
+              {% if ticket.es_devolucion %}
+                <span class="badge text-bg-danger">{{ ticket.get_tipo_display }}</span>
+              {% else %}
+                <span class="badge text-bg-light border">{{ ticket.get_tipo_display }}</span>
+              {% endif %}
+            </td>
+            <td class="small">
+              {% if ticket.pedido %}
+                {{ ticket.pedido.folio }}
+              {% else %}
+                <span class="text-muted">&mdash;</span>
+              {% endif %}
+            </td>
+            <td class="small">{{ ticket.fecha|date:"d/m/Y H:i" }}</td>
+            <td>{% include 'parciales/_estado_ticket.html' with ticket=ticket %}</td>
+            <td class="text-end">
+              <a href="{% url 'soporte:atender_ticket' ticket.pk %}"
+                 class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-chat-dots"></i> Atender
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">
+              No hay tickets que coincidan con la búsqueda.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

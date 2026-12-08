@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+{% load formato_moneda %}
+{% comment %}
+  P-15 Reportes (RF-15, solo Administrador).
+
+  Cuatro reportes del rango de fechas elegido, cada uno con su botón para
+  descargarlo en CSV.
+{% endcomment %}
+
+{% block titulo %}Reportes{% endblock %}
+
+{% block contenido %}
+<h1 class="h3 mb-3">Reportes</h1>
+
+<!-- ---------------- Rango de fechas ---------------- -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-6 col-md-3">
+        <label for="desde" class="form-label small fw-semibold mb-1">Desde</label>
+        <input type="date" name="desde" id="desde" class="form-control form-control-sm"
+               value="{{ desde|date:'Y-m-d' }}">
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="hasta" class="form-label small fw-semibold mb-1">Hasta</label>
+        <input type="date" name="hasta" id="hasta" class="form-control form-control-sm"
+               value="{{ hasta|date:'Y-m-d' }}">
+      </div>
+      <div class="col-12 col-md-3 d-grid">
+        <button type="submit" class="btn btn-sm btn-dark">
+          <i class="bi bi-funnel"></i> Ver reportes
+        </button>
+      </div>
+      <div class="col-12 col-md-3">
+        <p class="text-muted small mb-0">
+          Del {{ desde|date:"d/m/Y" }} al {{ hasta|date:"d/m/Y" }}
+        </p>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ---------------- Tarjetas de resumen ---------------- -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted">Ingresos del periodo</div>
+        <div class="fs-4 fw-bold">{{ ingresos.total|pesos }}</div>
+        <div class="small text-muted">
+          {{ ingresos.pedidos }} pedido{{ ingresos.pedidos|pluralize }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted">Ticket promedio</div>
+        <div class="fs-4 fw-bold">{{ ingresos.promedio|pesos }}</div>
+        <div class="small text-muted">por pedido</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted">Unidades vendidas</div>
+        <div class="fs-4 fw-bold">{{ mas_vendidos.total_unidades }}</div>
+        <div class="small text-muted">en el periodo</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="small text-muted">Valor del inventario</div>
+        <div class="fs-4 fw-bold">{{ inventario.valor_total|pesos }}</div>
+        <div class="small text-muted">
+          {{ inventario.total_unidades }} unidades
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ---------------- 1. Ingresos por ventas ---------------- -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-bold"><i class="bi bi-cash-coin"></i> Ingresos por ventas</span>
+    <a class="btn btn-sm btn-outline-dark"
+       href="?desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}&csv=ingresos">
+      <i class="bi bi-download"></i> CSV
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Método de pago</th>
+          <th scope="col" class="text-end">Pedidos</th>
+          <th scope="col" class="text-end">Importe</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in ingresos.filas %}
+          <tr>
+            <td>{{ fila.metodo }}</td>
+            <td class="text-end">{{ fila.cantidad }}</td>
+            <td class="text-end">{{ fila.total|pesos }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="3" class="text-center text-muted py-4">
+              No hubo ventas en este periodo.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      {% if ingresos.filas %}
+        <tfoot class="table-light">
+          <tr>
+            <th>Total</th>
+            <th class="text-end">{{ ingresos.pedidos }}</th>
+            <th class="text-end">{{ ingresos.total|pesos }}</th>
+          </tr>
+        </tfoot>
+      {% endif %}
+    </table>
+  </div>
+  {% if ingresos.cancelado %}
+    <div class="card-footer bg-white text-muted small">
+      <i class="bi bi-info-circle"></i>
+      No se cuentan {{ ingresos.cancelado|pesos }} de pedidos cancelados o
+      devueltos en el mismo periodo.
+    </div>
+  {% endif %}
+</div>
+
+<!-- ---------------- 2. Productos más vendidos ---------------- -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-bold"><i class="bi bi-trophy"></i> Productos más vendidos</span>
+    <a class="btn btn-sm btn-outline-dark"
+       href="?desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}&csv=mas_vendidos">
+      <i class="bi bi-download"></i> CSV
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Artículo</th>
+          <th scope="col">Categoría</th>
+          <th scope="col" class="text-end">Unidades</th>
+          <th scope="col" class="text-end">Importe</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in mas_vendidos_top %}
+          <tr>
+            <td class="text-muted">{{ forloop.counter }}</td>
+            <td class="fw-semibold">{{ fila.nombre }}</td>
+            <td>{{ fila.categoria }}</td>
+            <td class="text-end fw-bold">{{ fila.unidades }}</td>
+            <td class="text-end">{{ fila.importe|pesos }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">
+              No se vendió nada en este periodo.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if mas_vendidos.filas|length > 10 %}
+    <div class="card-footer bg-white text-muted small">
+      Se muestran los 10 primeros de {{ mas_vendidos.filas|length }}.
+      El CSV trae la lista completa.
+    </div>
+  {% endif %}
+</div>
+
+<!-- ---------------- 3. Rendimiento de entregas ---------------- -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-bold"><i class="bi bi-truck"></i> Rendimiento de entregas</span>
+    <a class="btn btn-sm btn-outline-dark"
+       href="?desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}&csv=entregas">
+      <i class="bi bi-download"></i> CSV
+    </a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Repartidor</th>
+          <th scope="col" class="text-end">Pedidos entregados</th>
+          <th scope="col" class="text-end">Importe entregado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in entregas.filas %}
+          <tr>
+            <td class="fw-semibold">{{ fila.repartidor }}</td>
+            <td class="text-end fw-bold">{{ fila.entregas }}</td>
+            <td class="text-end">{{ fila.total|pesos }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="3" class="text-center text-muted py-4">
+              No hubo entregas en este periodo.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      {% if entregas.filas %}
+        <tfoot class="table-light">
+          <tr>
+            <th>Total</th>
+            <th class="text-end">{{ entregas.total_entregas }}</th>
+            <th></th>
+          </tr>
+        </tfoot>
+      {% endif %}
+    </table>
+  </div>
+  {% if entregas.en_camino %}
+    <div class="card-footer bg-white text-muted small">
+      <i class="bi bi-info-circle"></i>
+      Hay {{ entregas.en_camino }} pedido{{ entregas.en_camino|pluralize }} del
+      periodo todavía en camino.
+    </div>
+  {% endif %}
+</div>
+
+<!-- ---------------- 4. Nivel de inventario ---------------- -->
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-bold"><i class="bi bi-boxes"></i> Nivel de inventario</span>
+    <a class="btn btn-sm btn-outline-dark"
+       href="?desde={{ desde|date:'Y-m-d' }}&hasta={{ hasta|date:'Y-m-d' }}&csv=inventario">
+      <i class="bi bi-download"></i> CSV
+    </a>
+  </div>
+  <div class="card-body pb-0">
+    <p class="text-muted small">
+      Es una foto de las existencias de hoy, así que no cambia con el rango
+      de fechas.
+      {% if inventario.en_alerta %}
+        <span class="text-danger fw-semibold">
+          {{ inventario.en_alerta }} artículo{{ inventario.en_alerta|pluralize }}
+          en su stock mínimo.
+        </span>
+      {% endif %}
+    </p>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">Artículo</th>
+          <th scope="col">Categoría</th>
+          <th scope="col" class="text-end">Stock</th>
+          <th scope="col" class="text-end">Mínimo</th>
+          <th scope="col" class="text-end">Precio</th>
+          <th scope="col" class="text-end">Valor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in inventario.filas %}
+          <tr class="{% if fila.en_alerta %}table-warning{% endif %}">
+            <td>{{ fila.nombre }}</td>
+            <td>{{ fila.categoria }}</td>
+            <td class="text-end fw-bold">{{ fila.stock }}</td>
+            <td class="text-end text-muted">{{ fila.stock_minimo }}</td>
+            <td class="text-end">{{ fila.precio|pesos }}</td>
+            <td class="text-end">{{ fila.valor|pesos }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              No hay artículos a la venta.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      {% if inventario.filas %}
+        <tfoot class="table-light">
+          <tr>
+            <th colspan="2">Total</th>
+            <th class="text-end">{{ inventario.total_unidades }}</th>
+            <th></th>
+            <th></th>
+            <th class="text-end">{{ inventario.valor_total|pesos }}</th>
+          </tr>
+        </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}

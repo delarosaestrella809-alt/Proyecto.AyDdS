@@ -1,0 +1,3 @@
+# Normaliza los fines de linea para que el proyecto se vea igual
+# en Windows, Mac y Linux.
+* text=auto

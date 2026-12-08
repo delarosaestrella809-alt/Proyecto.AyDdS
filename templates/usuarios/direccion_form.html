@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% comment %}
+  Alta y modificación de una dirección de envío (RF-03).
+
+  La misma plantilla sirve para las dos operaciones: la vista manda el
+  titulo que corresponde.
+{% endcomment %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <i class="bi bi-geo-alt"></i> {{ titulo }}
+      </div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include 'parciales/_formulario.html' with formulario=formulario %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-save"></i> Guardar
+            </button>
+            <a href="{% url 'usuarios:perfil' %}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

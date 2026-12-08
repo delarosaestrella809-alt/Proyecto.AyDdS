@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% comment %}
+  Alta de cuentas de personal (RF-04, solo Administrador).
+
+  El rol CLIENTE no aparece en la lista porque los clientes se registran
+  ellos mismos desde la tienda (RF-01).
+{% endcomment %}
+
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-bold">
+        <i class="bi bi-person-plus"></i> {{ titulo }}
+      </div>
+      <div class="card-body">
+        <p class="text-muted small">
+          Los clientes se registran solos desde la tienda; aquí se crean las
+          cuentas de Empleado, Repartidor, Soporte, Veterinario y Administrador.
+        </p>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include 'parciales/_formulario.html' with formulario=formulario %}
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-warning">
+              <i class="bi bi-save"></i> Crear cuenta
+            </button>
+            <a href="{% url 'usuarios:lista_usuarios' %}" class="btn btn-outline-secondary">
+              Cancelar
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

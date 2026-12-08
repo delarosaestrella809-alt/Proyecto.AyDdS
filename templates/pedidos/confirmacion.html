@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load formato_moneda %}
+{% comment %}
+  Pantalla de confirmación con el folio del pedido (RF-10).
+
+  Es el tercer y último paso de la compra: carrito, confirmar compra y
+  esta confirmación (RNF-01).
+{% endcomment %}
+
+{% block titulo %}Pedido {{ pedido.folio }}{% endblock %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+    <div class="card shadow-sm border-success">
+      <div class="card-body text-center p-4 p-md-5">
+        <i class="bi bi-check-circle-fill text-success" style="font-size:3.5rem"></i>
+        <h1 class="h3 mt-3">¡Gracias por tu compra!</h1>
+        <p class="text-muted">Tu pedido quedó registrado y ya lo estamos preparando.</p>
+
+        <div class="bg-body-secondary rounded p-3 my-4">
+          <div class="small text-muted">Folio del pedido</div>
+          <div class="display-6 fw-bold">{{ pedido.folio }}</div>
+        </div>
+
+        <div class="row text-start g-3">
+          <div class="col-12 col-md-6">
+            <div class="small text-muted">Estado</div>
+            {% include 'parciales/_estado_pedido.html' with pedido=pedido %}
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="small text-muted">Fecha</div>
+            <div>{{ pedido.fecha|date:"d/m/Y H:i" }}</div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="small text-muted">Se envía a</div>
+            <div>{{ pedido.direccion.completa }}</div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="small text-muted">Pago</div>
+            <div>
+              {{ pedido.pago.get_metodo_display }}
+              <span class="badge text-bg-light border">{{ pedido.pago.get_estado_display }}</span>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-4">
+
+        <div class="text-start">
+          <h2 class="h6 mb-3">Artículos</h2>
+          {% for detalle in detalles %}
+            <div class="d-flex justify-content-between small mb-1">
+              <span>{{ detalle.cantidad }} x {{ detalle.producto.nombre }}</span>
+              <span>{{ detalle.subtotal|pesos }}</span>
+            </div>
+          {% endfor %}
+          <hr>
+          <div class="d-flex justify-content-between fw-bold">
+            <span>Total</span>
+            <span>{{ pedido.total|pesos }}</span>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
+          <a href="{% url 'pedidos:detalle_mi_pedido' pedido.pk %}" class="btn btn-warning">
+            <i class="bi bi-truck"></i> Seguir mi pedido
+          </a>
+          <a href="{% url 'catalogo:lista' %}" class="btn btn-outline-secondary">
+            Seguir comprando
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

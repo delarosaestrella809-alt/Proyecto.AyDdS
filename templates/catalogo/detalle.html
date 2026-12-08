@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load formato_moneda %}
+{% comment %}
+  P-04 Detalle de producto.
+
+  Muestra la ficha completa del artículo: imagen, categoría, precio,
+  disponibilidad y el aviso de receta médica cuando hace falta.
+{% endcomment %}
+
+{% block titulo %}{{ producto.nombre }}{% endblock %}
+
+{% block contenido %}
+<nav aria-label="Ruta">
+  <ol class="breadcrumb small">
+    <li class="breadcrumb-item"><a href="{% url 'catalogo:lista' %}">Catálogo</a></li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'catalogo:lista' %}?categoría={{ producto.categoría.pk }}">
+        {{ producto.categoría.nombre }}
+      </a>
+    </li>
+    <li class="breadcrumb-item active">{{ producto.nombre }}</li>
+  </ol>
+</nav>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="row g-4">
+      <!-- Imagen -->
+      <div class="col-12 col-md-5">
+        <div class="bg-body-secondary rounded d-flex align-items-center justify-content-center"
+             style="min-height:260px; overflow:hidden">
+          {% if producto.imagen %}
+            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}"
+                 class="img-fluid rounded" style="max-height:320px">
+          {% else %}
+            <i class="bi bi-box-seam text-secondary" style="font-size:4rem"></i>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Datos -->
+      <div class="col-12 col-md-7">
+        <div class="d-flex flex-wrap gap-1 mb-2">
+          <span class="badge text-bg-light border">{{ producto.categoría.nombre }}</span>
+          {% if producto.requiere_receta %}
+            <span class="badge text-bg-danger">
+              <i class="bi bi-file-medical"></i> Requiere receta
+            </span>
+          {% endif %}
+        </div>
+
+        <h1 class="h3">{{ producto.nombre }}</h1>
+        <p class="display-6 fw-bold mb-3">{{ producto.precio|pesos }}</p>
+
+        <p>{{ producto.descripcion|linebreaksbr }}</p>
+
+        <div class="mb-3">
+          {% if producto.agotado %}
+            <span class="badge text-bg-secondary fs-6">
+              <i class="bi bi-x-circle"></i> Agotado
+            </span>
+          {% elif producto.stock_bajo %}
+            <span class="badge text-bg-warning fs-6">
+              <i class="bi bi-exclamation-triangle"></i>
+              Quedan {{ producto.stock }} unidad{{ producto.stock|pluralize:"es" }}
+            </span>
+          {% else %}
+            <span class="badge text-bg-success fs-6">
+              <i class="bi bi-check-circle"></i> {{ producto.stock }} disponibles
+            </span>
+          {% endif %}
+        </div>
+
+        {% if producto.requiere_receta %}
+          <div class="alert alert-warning d-flex gap-2 align-items-start">
+            <i class="bi bi-prescription2 fs-5"></i>
+            <div class="small">
+              Este medicamento necesita <strong>receta médica</strong>. Al confirmar
+              la compra se te pedirá adjuntarla en formato PDF, JPG o PNG.
+            </div>
+          </div>
+        {% endif %}
+
+        {# RF-09: cantidad y botón de agregar al carrito (sin recargar) #}
+        {% if user.is_authenticated and user.es_cliente and not producto.agotado %}
+          <div class="row g-2 align-items-end mb-3">
+            <div class="col-5 col-sm-3">
+              <label for="cantidad" class="form-label small fw-semibold mb-1">
+                Cantidad
+              </label>
+              <input type="number" id="cantidad" class="form-control"
+                     value="1" min="1" max="{{ producto.stock }}">
+            </div>
+            <div class="col-7 col-sm-6 d-grid">
+              <button type="button"
+                      class="btn btn-warning boton-agregar-carrito"
+                      data-cantidad="cantidad"
+                      data-url="{% url 'pedidos:agregar_al_carrito' producto.pk %}">
+                <i class="bi bi-cart-plus"></i> Agregar al carrito
+              </button>
+            </div>
+          </div>
+        {% elif not user.is_authenticated %}
+          <a href="{% url 'usuarios:login' %}" class="btn btn-warning mb-3">
+            <i class="bi bi-cart-plus"></i> Entrar para comprar
+          </a>
+        {% endif %}
+
+        <a href="{% url 'catalogo:lista' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-arrow-left"></i> Seguir viendo el catálogo
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Artículos de la misma categoría -->
+{% if relacionados %}
+  <h2 class="h5 mt-4 mb-3">También en {{ producto.categoría.nombre }}</h2>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    {% for otro in relacionados %}
+      <div class="col">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h3 class="h6">{{ otro.nombre }}</h3>
+            <p class="fw-bold mb-2">{{ otro.precio|pesos }}</p>
+            <a href="{% url 'catalogo:detalle' otro.pk %}"
+               class="btn btn-sm btn-outline-dark w-100">Ver</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
