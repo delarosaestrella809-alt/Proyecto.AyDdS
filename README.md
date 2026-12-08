@@ -64,21 +64,31 @@ python -m venv venv
 ```
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-```powershell
-pip install -r requirements.txt
-```
+> **Por qué se llama directamente al Python de `venv` en vez de "activar"
+> el entorno.** Lo habitual es ejecutar `.\venv\Scripts\Activate.ps1`,
+> pero Windows trae deshabilitada la ejecución de scripts
+> (`Restricted`) y ese comando falla con un error de permisos. Llamando a
+> `.\venv\Scripts\python.exe` se usa exactamente el mismo entorno sin
+> depender de esa configuración, así que funciona en cualquier equipo.
+>
+> Si de todos modos se prefiere activarlo, antes hay que permitir los
+> scripts en esa ventana:
+>
+> ```powershell
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> ```
 
 ### 2.4 Crear las tablas y los datos iniciales
 
 ```powershell
-python manage.py migrate
+.\venv\Scripts\python.exe manage.py migrate
 ```
 
 ```powershell
-python manage.py cargar_datos_iniciales
+.\venv\Scripts\python.exe manage.py cargar_datos_iniciales
 ```
 
 El comando deja cargadas las 5 categorías, 36 artículos, los 4 servicios
@@ -95,7 +105,7 @@ y no borra nada, porque eso dejaría esos registros incompletos.
 Las imágenes también se pueden volver a generar por su cuenta:
 
 ```powershell
-python manage.py generar_imagenes --rehacer
+.\venv\Scripts\python.exe manage.py generar_imagenes --rehacer
 ```
 
 ### Poner fotografías reales
@@ -104,13 +114,13 @@ Si se tienen fotos de los productos, se dejan todas en una carpeta y se
 importan de una sola vez:
 
 ```powershell
-python manage.py importar_imagenes fotos --forzar
+.\venv\Scripts\python.exe manage.py importar_imagenes fotos --forzar
 ```
 
 Para saber qué nombre debe llevar cada archivo:
 
 ```powershell
-python manage.py importar_imagenes --listar
+.\venv\Scripts\python.exe manage.py importar_imagenes --listar
 ```
 
 El comando reconoce el archivo por el nombre del artículo
@@ -123,7 +133,7 @@ los archivos que no encajan con ningún artículo se reportan al final.
 ### 2.5 Arrancar el servidor
 
 ```powershell
-python manage.py runserver
+.\venv\Scripts\python.exe manage.py runserver
 ```
 
 El sistema queda en <http://127.0.0.1:8000/>.
@@ -132,7 +142,7 @@ El sistema queda en <http://127.0.0.1:8000/>.
 
 ## 3. Usuarios de prueba
 
-Los crea `python manage.py cargar_datos_iniciales`. **Todos usan la misma
+Los crea `.\venv\Scripts\python.exe manage.py cargar_datos_iniciales`. **Todos usan la misma
 contraseña: `Mascota2026`.**
 
 | Rol | Correo | Pantalla a la que entra |
@@ -147,7 +157,7 @@ contraseña: `Mascota2026`.**
 Para entrar al admin de Django hace falta un superusuario:
 
 ```powershell
-python manage.py createsuperuser
+.\venv\Scripts\python.exe manage.py createsuperuser
 ```
 
 ---
@@ -190,7 +200,7 @@ python manage.py createsuperuser
 Para ejecutar todas las pruebas:
 
 ```powershell
-python manage.py test
+.\venv\Scripts\python.exe manage.py test
 ```
 
 Resultado actual: **156 pruebas, todas en verde.**
@@ -201,7 +211,7 @@ La tabla de 12 funciones por 6 roles del diseño está escrita como dato en
 `petshop/tests_matriz_acceso.py`, y la prueba recorre todas sus celdas:
 
 ```powershell
-python manage.py test petshop.tests_matriz_acceso
+.\venv\Scripts\python.exe manage.py test petshop.tests_matriz_acceso
 ```
 
 Comprueba **150 combinaciones de función y rol**: las 72 de la tabla
@@ -218,7 +228,7 @@ El RNF-02 pide que el sistema se vea bien desde 360 px. La revisión está
 en `petshop/tests_responsivo.py`:
 
 ```powershell
-python manage.py test petshop.tests_responsivo
+.\venv\Scripts\python.exe manage.py test petshop.tests_responsivo
 ```
 
 Abre las 22 pantallas con el rol que les toca y revisa el HTML que de
@@ -239,7 +249,7 @@ nada del estado real de la instalación. Para eso está este comando, que
 revisa la base de datos verdadera:
 
 ```powershell
-python manage.py revisar_sistema
+.\venv\Scripts\python.exe manage.py revisar_sistema
 ```
 
 Comprueba el entorno, la conexión con MariaDB, las migraciones
